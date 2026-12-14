@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EstateBuddy – AI Real Estate Lead Assistant</title>
+<style>
+:root{--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--brand:#0f766e;--brand-d:#115e59;--brand-l:#f0fdfa;--hot:#dc2626;--hot-bg:#fee2e2;--warm:#d97706;--warm-bg:#fef3c7;--cold:#2563eb;--cold-bg:#dbeafe;--r:12px}
+[data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--border:#334155;--brand:#2dd4bf;--brand-d:#14b8a6;--brand-l:#134e4a;--hot:#f87171;--hot-bg:#450a0a;--warm:#fbbf24;--warm-bg:#451a03;--cold:#60a5fa;--cold-bg:#172554}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;line-height:1.5}
+header{background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20}
+.nav{max-width:1100px;margin:auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.15rem;color:var(--brand);cursor:pointer}
+.logo-badge{width:32px;height:32px;border-radius:8px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:900;font-size:.95rem}
+[data-theme="dark"] .logo-badge{color:#0f172a}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab,.btn{border:1px solid var(--border);background:var(--card);color:var(--text);padding:7px 13px;border-radius:8px;cursor:pointer;font-size:.88rem;font-weight:600;transition:.15s}
+.tab.active,.btn-p{background:var(--brand);color:#fff;border-color:var(--brand)}
+[data-theme="dark"] .tab.active,[data-theme="dark"] .btn-p{color:#0f172a}
+.btn-p:hover{background:var(--brand-d)}
+.btn-d{background:var(--hot);color:#fff;border-color:var(--hot)}
+main{max-width:1100px;width:100%;margin:20px auto;padding:0 16px;flex:1}
+.view{display:none}.view.active{display:block}
+.hero{background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;border-radius:16px;padding:36px 26px;text-align:center;margin-bottom:22px}
+.hero h1{font-size:clamp(1.6rem,3.5vw,2.3rem);margin-bottom:10px}
+.hero p{max-width:640px;margin:0 auto 20px;opacity:.95}
+.hero-cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.hero-cta button{padding:11px 18px;border-radius:10px;border:none;font-weight:700;cursor:pointer;font-size:.92rem}
+.cta-w{background:#fff;color:#0f766e}.cta-o{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.45)!important}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:14px 0 24px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px}
+.card.click{cursor:pointer;transition:.15s}.card.click:hover{border-color:var(--brand);transform:translateY(-2px)}
+.card h3{font-size:1rem;margin-bottom:4px}.muted{color:var(--muted);font-size:.86rem}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 22px}
+.chip{background:var(--brand-l);color:var(--brand);border:1px solid var(--border);padding:6px 12px;border-radius:999px;font-size:.84rem;font-weight:600;cursor:pointer}
+.chip:hover{background:var(--brand);color:#fff}
+.chat-layout{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start}
+@media(max-width:820px){.chat-layout{grid-template-columns:1fr}}
+.chat-box{background:var(--card);border:1px solid var(--border);border-radius:14px;display:flex;flex-direction:column;height:72vh;min-height:460px;overflow:hidden}
+.chat-top{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:82%;padding:10px 14px;border-radius:14px;font-size:.92rem;white-space:pre-wrap;word-wrap:break-word}
+.bot{background:var(--bg);border:1px solid var(--border);align-self:flex-start;border-bottom-left-radius:4px}
+.usr{background:var(--brand);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+[data-theme="dark"] .usr{color:#0f172a}
+.quick{padding:6px 14px;display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--border);background:var(--bg)}
+.quick button{font-size:.8rem;padding:5px 10px;border-radius:999px;border:1px solid var(--brand);background:var(--card);color:var(--brand);cursor:pointer;font-weight:600}
+.chat-in{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--border)}
+.chat-in input,input.inp,select.inp,textarea.inp{flex:1;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:.9rem;width:100%}
+.saved-badge{background:#dcfce7;color:#166534;padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:700;display:none}
+.kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--border);font-size:.85rem;gap:8px}
+.kv span:last-child{font-weight:600;text-align:right}
+.badge{padding:3px 9px;border-radius:999px;font-size:.76rem;font-weight:700;display:inline-block}
+.b-Hot{background:var(--hot-bg);color:var(--hot)}.b-Warm{background:var(--warm-bg);color:var(--warm)}.b-Cold{background:var(--cold-bg);color:var(--cold)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;text-align:center}
+.kpi b{font-size:1.7rem;display:block}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.tbl-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--border);border-radius:var(--r)}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{background:var(--bg);font-weight:700;white-space:nowrap}
+.lock{max-width:400px;margin:40px auto;text-align:center}
+.lock input{margin:12px 0}
+.form-g{margin-bottom:12px}.form-g label{display:block;font-size:.84rem;font-weight:600;margin-bottom:4px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;padding:16px;z-index:50}
+.modal-bg.open{display:grid}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:14px;max-width:560px;width:100%;max-height:85vh;overflow:auto;padding:20px}
+footer{text-align:center;padding:16px;font-size:.82rem;color:var(--muted);border-top:1px solid var(--border);margin-top:24px}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <div class="logo" onclick="go('home')">
+      <div class="logo-badge">EB</div>
+      <span id="brandTitle">EstateBuddy</span>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-v="home" onclick="go('home')">Home</button>
+      <button class="tab" data-v="chat" onclick="go('chat')">AI Assistant</button>
+      <button class="tab" data-v="admin" onclick="go('admin')">Agent Dashboard</button>
+      <button class="tab" data-v="settings" onclick="go('settings')">Settings</button>
+      <button class="tab" onclick="toggleTheme()" title="Toggle Light/Dark">Theme</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- HOME VIEW -->
+  <section id="v-home" class="view active">
+    <div class="hero">
+      <h1 id="heroTitle">Find Your Ideal Property with AI Guidance</h1>
+      <p id="heroSub">Chat naturally 24/7 with EstateBuddy to share your buy or rent requirements, get instant lead qualification, and connect with verified real estate agents.</p>
+      <div class="hero-cta">
+        <button class="cta-w" onclick="startWith('I want to buy a property')">Buy a Property</button>
+        <button class="cta-w" onclick="startWith('I want to rent a property')">Rent a Property</button>
+        <button class="cta-o" onclick="go('chat')">Open AI Assistant</button>
+      </div>
+    </div>
+
+    <h3>Property Categories</h3>
+    <div class="grid">
+      <div class="card click" onclick="startWith('I am looking for an Apartment')"><h3>Apartments &amp; Flats</h3><p class="muted">1 BHK to 4+ BHK gated societies &amp; high-rise residences.</p></div>
+      <div class="card click" onclick="startWith('I am looking for a Villa/House')"><h3>Villas &amp; Independent Houses</h3><p class="muted">Duplex homes, kothis, and luxury residential villas.</p></div>
+      <div class="card click" onclick="startWith('I am looking for a Plot')"><h3>Residential Plots</h3><p class="muted">Approved plots and land parcels ready for construction.</p></div>
+      <div class="card click" onclick="startWith('I am looking for a Commercial property')"><h3>Commercial Spaces</h3><p class="muted">Retail shops, showrooms, and office spaces.</p></div>
+    </div>
+
+    <h3>Popular Indian Cities</h3>
+    <div class="chips" id="cityChips"></div>
+
+    <h3>How EstateBuddy Works</h3>
+    <div class="grid">
+      <div class="card"><h3>1. Natural Chat</h3><p class="muted">Tell the bot your intent, city, property type, BHK, budget, and timeline in plain English.</p></div>
+      <div class="card"><h3>2. Smart Validation &amp; Scoring</h3><p class="muted">Automatically validates Indian phone numbers and emails, then scores leads as Hot, Warm, or Cold.</p></div>
+      <div class="card"><h3>3. Agent Dashboard</h3><p class="muted">Agents filter prioritized leads, inspect full chat transcripts, and export CSV for CRM follow-up.</p></div>
+    </div>
+  </section>
+
+  <!-- CHAT VIEW -->
+  <section id="v-chat" class="view">
+    <div class="chat-layout">
+      <div class="chat-box">
+        <div class="chat-top">
+          <div>
+            <strong>EstateBuddy AI Assistant</strong>
+            <div class="muted">Online 24/7 &bull; Guided Lead Capture</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span id="savedBadge" class="saved-badge">&#10003; Details saved</span>
+            <button class="btn" onclick="resetChat()">New Chat</button>
+          </div>
+        </div>
+        <div id="msgs" class="msgs"></div>
+        <div id="quick" class="quick"></div>
+        <form class="chat-in" onsubmit="sendMsg(event)">
+          <input id="chatInp" maxlength="500" placeholder="Type your message (e.g. Buy 3 BHK apartment in Mohali under 80L)..." autocomplete="off">
+          <button id="sendBtn" class="btn btn-p" type="submit">Send</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:8px">Captured Lead Profile</h3>
+        <div id="profileBox"></div>
+        <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+          <span class="muted">Live Score</span>
+          <span id="liveScore" class="badge b-Cold">Cold</span>
+        </div>
+        <p class="muted" style="margin-top:10px;font-size:.78rem">Scoring: Immediately (+3), Within 1 month (+2), 1-3 months (+1), Email shared (+1). &ge;3 Hot, 2 Warm, &lt;2 Cold.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN VIEW -->
+  <section id="v-admin" class="view">
+    <div id="adminLock" class="card lock">
+      <h3>Agent Dashboard Login</h3>
+      <p class="muted">Enter the Admin Access Key to manage leads.</p>
+      <input id="keyInp" type="password" class="inp" placeholder="Admin Key (default: estate123)">
+      <div id="keyErr" class="muted" style="color:var(--hot);margin-bottom:8px"></div>
+      <button class="btn btn-p" style="width:100%" onclick="unlockAdmin('keyInp','keyErr')">Unlock Dashboard</button>
+    </div>
+
+    <div id="adminBody" style="display:none">
+      <div class="kpis" id="kpis"></div>
+      <div class="toolbar">
+        <input id="searchInp" class="inp" style="max-width:240px" placeholder="Search name, city, phone..." oninput="renderAdmin()">
+        <select id="filterScore" class="inp" style="max-width:150px" onchange="renderAdmin()">
+          <option value="All">All Scores</option>
+          <option value="Hot">Hot</option>
+          <option value="Warm">Warm</option>
+          <option value="Cold">Cold</option>
+        </select>
+        <button class="btn btn-p" onclick="openAddModal()">+ Add Lead</button>
+        <button class="btn" onclick="exportCSV()">Export CSV</button>
+        <button class="btn" onclick="logoutAdmin()">Lock</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Score</th><th>Name</th><th>Contact</th><th>Requirement</th><th>Budget</th><th>Timeline</th><th>Actions</th></tr></thead>
+          <tbody id="leadRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETTINGS VIEW -->
+  <section id="v-settings" class="view">
+    <div id="setLock" class="card lock">
+      <h3>Settings Protected</h3>
+      <p class="muted">Enter Admin Access Key to edit site settings.</p>
+      <input id="setKeyInp" type="password" class="inp" placeholder="Admin Key (default: estate123)">
+      <div id="setKeyErr" class="muted" style="color:var(--hot);margin-bottom:8px"></div>
+      <button class="btn btn-p" style="width:100%" onclick="unlockAdmin('setKeyInp','setKeyErr')">Unlock Settings</button>
+    </div>
+
+    <div id="setBody" style="display:none" class="grid">
+      <div class="card">
+        <h3>Brand &amp; Website</h3>
+        <div class="form-g"><label>Brand Name</label><input id="sBrand" class="inp"></div>
+        <div class="form-g"><label>Hero Headline</label><input id="sHero" class="inp"></div>
+        <div class="form-g"><label>Featured Cities (comma separated)</label><input id="sCities" class="inp"></div>
+        <button class="btn btn-p" onclick="saveSettings()">Save Brand Settings</button>
+      </div>
+      <div class="card">
+        <h3>Security &amp; Limits</h3>
+        <div class="form-g"><label>Admin Access Key</label><input id="sKey" class="inp"></div>
+        <div class="form-g"><label>Rate Limit (messages / min)</label><input id="sRate" type="number" min="5" max="120" class="inp"></div>
+        <button class="btn btn-p" onclick="saveSettings()">Update Security</button>
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0">
+        <h3>Data &amp; Backup</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn" onclick="exportJSON()">Backup JSON</button>
+          <button class="btn" onclick="resetDemoData()">Restore Sample Leads</button>
+          <button class="btn btn-d" onclick="clearLeads()">Clear All Leads</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL -->
+<div id="modalBg" class="modal-bg" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<footer id="footTxt">EstateBuddy &bull; AI-Powered Real Estate Lead Generation Platform &bull; CSE276 Project</footer>
+
+<script>
+const LS_LEADS='eb_leads_v1', LS_CFG='eb_cfg_v1', SS_AUTH='eb_auth_v1';
+const DEFAULT_CFG={
+  brand:'EstateBuddy',
+  hero:'Find Your Ideal Property with AI Guidance',
+  cities:'Chandigarh, Mohali, Ludhiana, Jalandhar, Hyderabad, Bengaluru, Pune, Mumbai, Delhi NCR',
+  adminKey:'estate123',
+  rateLimit:30
+};
+const SAMPLE_LEADS=[
+  {id:'demo-1',created_at:new Date(Date.now()-3600e3*5).toISOString(),intent:'Buy',city:'Mohali',property_type:'Apartment',bhk:'3 BHK',budget:'75-90 Lakhs',timeline:'Immediately',name:'Aarav Sharma',phone:'9876543210',email:'aarav.sharma@example.com',score:'Hot',transcript:'Bot: Welcome to EstateBuddy!\nUser: Looking to buy a 3 BHK apartment in Mohali, budget 75-90 Lakhs, moving immediately.\nUser: Aarav Sharma, 9876543210, aarav.sharma@example.com'},
+  {id:'demo-2',created_at:new Date(Date.now()-3600e3*18).toISOString(),intent:'Rent',city:'Hyderabad',property_type:'Villa/House',bhk:'2 BHK',budget:'28,000/month',timeline:'Within 1 month',name:'Priya Reddy',phone:'9123456789',email:'',score:'Warm',transcript:'Bot: Welcome to EstateBuddy!\nUser: Need a 2 BHK house for rent in Hyderabad under 28k within 1 month.\nUser: Priya Reddy, 9123456789'},
+  {id:'demo-3',created_at:new Date(Date.now()-3600e3*40).toISOString(),intent:'Buy',city:'Jalandhar',property_type:'Plot',bhk:'N/A',budget:'45 Lakhs',timeline:'Just exploring',name:'Rohan Verma',phone:'9988776655',email:'',score:'Cold',transcript:'Bot: Welcome to EstateBuddy!\nUser: Exploring residential plots in Jalandhar around 45 Lakhs.\nUser: Rohan Verma, 9988776655'}
+];
+
+let cfg=loadCfg(), leads=loadLeads(), session=newSession(), msgTimes=[];
+
+function loadCfg(){try{return {...DEFAULT_CFG,...JSON.parse(localStorage.getItem(LS_CFG)||'{}')}}catch{return {...DEFAULT_CFG}}}
+function loadLeads(){
+  try{
+    const d=localStorage.getItem(LS_LEADS);
+    if(d) return JSON.parse(d);
+  }catch{}
+  localStorage.setItem(LS_LEADS,JSON.stringify(SAMPLE_LEADS));
+  return [...SAMPLE_LEADS];
+}
+function saveLeads(){localStorage.setItem(LS_LEADS,JSON.stringify(leads))}
+function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function scoreLead(l){
+  let p=({'Immediately':3,'Within 1 month':2,'1-3 months':1}[l.timeline]||0);
+  if(l.email) p+=1;
+  return p>=3?'Hot':p>=2?'Warm':'Cold';
+}
+function newSession(){
+  return {id:'s-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),data:{intent:'',city:'',property_type:'',bhk:'',budget:'',timeline:'',name:'',phone:'',email:''},saved:false,askedEmail:false,history:[]};
+}
+
+/* NAVIGATION & THEME */
+function go(v){
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.tab[data-v]').forEach(el=>el.classList.toggle('active',el.dataset.v===v));
+  document.getElementById('v-'+v).classList.add('active');
+  if(v==='admin') syncAuth();
+  if(v==='settings'){syncAuth();fillSettings();}
+}
+function toggleTheme(){
+  const cur=document.documentElement.getAttribute('data-theme');
+  const next=cur==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',next);
+  localStorage.setItem('eb_theme',next);
+}
+function applyCfg(){
+  document.getElementById('brandTitle').textContent=cfg.brand;
+  document.getElementById('heroTitle').textContent=cfg.hero;
+  document.getElementById('footTxt').textContent=cfg.brand+' \u2022 AI-Powered Real Estate Lead Generation Platform \u2022 CSE276 Project';
+  const box=document.getElementById('cityChips');
+  box.innerHTML=cfg.cities.split(',').map(c=>c.trim()).filter(Boolean).map(c=>`<button class="chip" onclick="startWith('I want a property in ${esc(c)}')">${esc(c)}</button>`).join('');
+}
+
+/* CHATBOT LOGIC */
+function startWith(text){go('chat');resetChat();document.getElementById('chatInp').value=text;sendMsg();}
+function resetChat(){
+  session=newSession();
+  document.getElementById('msgs').innerHTML='';
+  document.getElementById('savedBadge').style.display='none';
+  addMsg('bot','Hello! I am '+cfg.brand+', your AI real estate assistant. Are you looking to Buy or Rent a property today?');
+  renderProfile();
+  renderQuick();
+}
+function addMsg(role,text){
+  session.history.push((role==='bot'?'Bot: ':'User: ')+text);
+  const d=document.createElement('div');
+  d.className='msg '+(role==='bot'?'bot':'usr');
+  d.textContent=text;
+  const box=document.getElementById('msgs');
+  box.appendChild(d);
+  box.scrollTop=box.scrollHeight;
+}
+function needsBhk(d){return d.property_type==='Apartment'||d.property_type==='Villa/House'}
+function nextMissing(d){
+  if(!d.intent) return 'intent';
+  if(!d.city) return 'city';
+  if(!d.property_type) return 'property_type';
+  if(needsBhk(d)&&!d.bhk) return 'bhk';
+  if(!d.budget) return 'budget';
+  if(!d.timeline) return 'timeline';
+  if(!d.name) return 'name';
+  if(!d.phone) return 'phone';
+  if(!session.askedEmail&&!d.email) return 'email';
+  return null;
+}
+function renderQuick(){
+  const q=document.getElementById('quick'), step=nextMissing(session.data);
+  const opts={
+    intent:['Buy','Rent'],
+    city:['Mohali','Chandigarh','Hyderabad','Bengaluru','Pune'],
+    property_type:['Apartment','Villa/House','Plot','Commercial'],
+    bhk:['1 BHK','2 BHK','3 BHK','4 BHK'],
+    budget:['30-50 Lakhs','50-80 Lakhs','1 Crore+','25,000/month'],
+    timeline:['Immediately','Within 1 month','1-3 months','Just exploring'],
+    email:['Skip email']
+  }[step]||[];
+  q.innerHTML=opts.map(o=>`<button type="button" onclick="pickQuick('${esc(o)}')">${esc(o)}</button>`).join('');
+  q.style.display=opts.length?'flex':'none';
+}
+function pickQuick(v){document.getElementById('chatInp').value=v;sendMsg();}
+
+function parseAndReply(raw){
+  const t=raw.trim(), low=t.toLowerCase(), d=session.data, step=nextMissing(d);
+
+  // Off-topic guard
+  if(/\b(cricket|ipl|football|movie|song|weather|recipe|joke|python|java|politics)\b/.test(low) && !d.name && step!=='name'){
+    return "I specialize only in Indian real estate enquiries (buying or renting properties). Let's continue with your property search — "+promptFor(step);
+  }
+  // Short property FAQ
+  if(/\b(rera|carpet area|stamp duty|home loan)\b/.test(low)){
+    const faq={
+      rera:'RERA (Real Estate Regulatory Authority) registration protects buyers by ensuring transparent timelines and approved plans.',
+      'carpet area':'Carpet area is the usable floor area inside walls, excluding common lobbies and balconies.',
+      'stamp duty':'Stamp duty in India typically ranges from 5% to 7% of property value depending on the state.',
+      'home loan':'Most Indian banks finance 75% to 85% of the property value depending on income and credit score.'
+    };
+    const key=Object.keys(faq).find(k=>low.includes(k));
+    return faq[key]+' '+promptFor(step);
+  }
+
+  // Multi-field extraction
+  if(/\b(buy|purchase|buying|own)\b/.test(low)) d.intent='Buy';
+  else if(/\b(rent|lease|renting|pg)\b/.test(low)) d.intent='Rent';
+
+  if(/\b(apartment|flat|flats|condo)\b/.test(low)) d.property_type='Apartment';
+  else if(/\b(villa|house|kothi|duplex|bungalow|independent)\b/.test(low)) d.property_type='Villa/House';
+  else if(/\b(plot|land|site)\b/.test(low)){d.property_type='Plot';d.bhk='N/A';}
+  else if(/\b(commercial|office|shop|showroom|warehouse)\b/.test(low)){d.property_type='Commercial';d.bhk='N/A';}
+
+  const bhkM=t.match(/\b([1-6]\s*\+?\s*bhk)\b/i);
+  if(bhkM) d.bhk=bhkM[1].toUpperCase().replace(/\s+/g,' ');
+
+  const budM=t.match(/(?:rs\.?|inr|₹)?\s*\d+(?:\.\d+)?(?:\s*[-to]+\s*\d+(?:\.\d+)?)?\s*(?:lakh|lakhs|lac|lacs|l|cr|crore|crores|k|\/month|pm|per month)\b/i);
+  if(budM) d.budget=budM[0].trim();
+
+  if(/\b(immediate|immediately|urgent|asap|right now|this week)\b/.test(low)) d.timeline='Immediately';
+  else if(/\b(within 1 month|one month|1 month|next month|30 days)\b/.test(low)) d.timeline='Within 1 month';
+  else if(/\b(1-3 months|2 months|3 months|few months)\b/.test(low)) d.timeline='1-3 months';
+  else if(/\b(exploring|just looking|later|not sure|6 months)\b/.test(low)) d.timeline='Just exploring';
+
+  const cities=cfg.cities.split(',').map(c=>c.trim()).filter(Boolean).concat(['Delhi','Noida','Gurgaon','Gurugram','Amritsar','Phagwara','Jaipur','Chennai','Kolkata','Ahmedabad','Kochi','Indore','Surat','Vizag','Vijayawada']);
+  for(const c of cities){if(low.includes(c.toLowerCase())){d.city=c;break;}}
+
+  const emailM=t.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+  if(emailM) d.email=emailM[0].toLowerCase();
+
+  const phoneClean=t.replace(/[\s\-().]/g,'').replace(/^\+?91(?=\d{10}$)/,'');
+  const phoneM=phoneClean.match(/\b[6-9]\d{9}\b/);
+  if(phoneM) d.phone=phoneM[0];
+
+  // Contextual fallback for current expected field
+  if(step==='city' && !d.city && t.length>=2 && t.length<=45 && !/\d{5}/.test(t)) d.city=t.replace(/^(in|at)\s+/i,'');
+  else if(step==='bhk' && !d.bhk && /^[1-6]$/.test(t)) d.bhk=t+' BHK';
+  else if(step==='budget' && !d.budget && /\d/.test(t)) d.budget=t;
+  else if(step==='name' && !d.name && /^[a-zA-Z.\s]{2,45}$/.test(t)) d.name=t.replace(/^(my name is|i am|im)\s+/i,'').trim();
+  else if(step==='phone' && !d.phone){
+    return 'That does not look like a valid 10-digit Indian mobile number (must start with 6-9, e.g., 9876543210 or +91 98765 43210). Please enter your mobile number again.';
+  } else if(step==='email'){
+    if(/\b(skip|no|none|na|later)\b/.test(low)){session.askedEmail=true;}
+    else if(!d.email){return 'Please enter a valid email address (e.g., name@example.com), or type "skip" to finish without email.';}
+    else {session.askedEmail=true;}
+  }
+
+  // Save lead as soon as all required fields (up to phone) are ready
+  const reqReady=d.intent&&d.city&&d.property_type&&(!needsBhk(d)||d.bhk)&&d.budget&&d.timeline&&d.name&&d.phone;
+  if(reqReady) upsertLead();
+
+  const next=nextMissing(d);
+  if(next==='email' && reqReady && !session.askedEmail){
+    session.askedEmail=true;
+    return 'Thank you, '+d.name+'! Your details have been saved. Would you like to share an optional email address (or click Skip email)?';
+  }
+  if(!next){
+    upsertLead();
+    return 'All set, '+d.name+'! Your '+scoreLead(d)+' priority lead for '+d.intent+' ('+d.property_type+' in '+d.city+') is saved. Our real estate agent will contact you on '+d.phone+' soon.';
+  }
+  return promptFor(next);
+}
+
+function promptFor(step){
+  return {
+    intent:'Are you looking to Buy or Rent a property?',
+    city:'Which city or locality are you interested in?',
+    property_type:'What type of property do you prefer (Apartment, Villa/House, Plot, or Commercial)?',
+    bhk:'How many bedrooms (BHK) are you looking for?',
+    budget:'What is your approximate budget range in INR?',
+    timeline:'What is your move-in or purchase timeline (Immediately, Within 1 month, 1-3 months, or Just exploring)?',
+    name:'Great! May I have your full name so an agent can reach out?',
+    phone:'Please share your 10-digit Indian mobile number (e.g., 9876543210).',
+    email:'Would you like to share an optional email address, or type "skip"?'
+  }[step]||'How else can I assist with your property search?';
+}
+
+function upsertLead(){
+  const d=session.data, now=new Date().toISOString();
+  const row={id:session.id,created_at:now,updated_at:now,...d,bhk:d.bhk||'N/A',score:scoreLead(d),transcript:session.history.join('\n')};
+  const i=leads.findIndex(x=>x.id===session.id);
+  if(i>=0){row.created_at=leads[i].created_at;leads[i]=row;} else leads.unshift(row);
+  saveLeads();
+  session.saved=true;
+  document.getElementById('savedBadge').style.display='inline-block';
+}
+
+function sendMsg(e){
+  if(e) e.preventDefault();
+  const inp=document.getElementById('chatInp'), text=inp.value.trim();
+  if(!text) return;
+  const now=Date.now();
+  msgTimes=msgTimes.filter(t=>now-t<60000);
+  if(msgTimes.length>=cfg.rateLimit){addMsg('bot','Rate limit reached ('+cfg.rateLimit+' messages/minute). Please wait a moment.');return;}
+  msgTimes.push(now);
+  inp.value='';
+  addMsg('usr',text);
+  inp.disabled=true;
+  setTimeout(()=>{
+    const reply=parseAndReply(text);
+    addMsg('bot',reply);
+    if(session.saved) upsertLead();
+    renderProfile();
+    renderQuick();
+    inp.disabled=false;
+    inp.focus();
+  },350);
+}
+
+function renderProfile(){
+  const d=session.data;
+  const fields=[['Intent',d.intent],['City',d.city],['Property Type',d.property_type],['Bedrooms',d.bhk],['Budget',d.budget],['Timeline',d.timeline],['Name',d.name],['Phone',d.phone],['Email',d.email]];
+  document.getElementById('profileBox').innerHTML=fields.map(([k,v])=>`<div class="kv"><span class="muted">${k}</span><span>${esc(v||'—')}</span></div>`).join('');
+  const sc=scoreLead(d), el=document.getElementById('liveScore');
+  el.textContent=sc; el.className='badge b-'+sc;
+}
+
+/* ADMIN & SETTINGS */
+function isAuthed(){return sessionStorage.getItem(SS_AUTH)===cfg.adminKey}
+function syncAuth(){
+  const ok=isAuthed();
+  document.getElementById('adminLock').style.display=ok?'none':'block';
+  document.getElementById('adminBody').style.display=ok?'block':'none';
+  document.getElementById('setLock').style.display=ok?'none':'block';
+  document.getElementById('setBody').style.display=ok?'grid':'none';
+  if(ok){renderAdmin();fillSettings();}
+}
+function unlockAdmin(inpId,errId){
+  const val=document.getElementById(inpId).value.trim();
+  if(val===cfg.adminKey){sessionStorage.setItem(SS_AUTH,val);document.getElementById(errId).textContent='';document.getElementById(inpId).value='';syncAuth();}
+  else document.getElementById(errId).textContent='Invalid Admin Key. Try estate123.';
+}
+function logoutAdmin(){sessionStorage.removeItem(SS_AUTH);syncAuth();}
+
+function renderAdmin(){
+  const q=(document.getElementById('searchInp')?.value||'').toLowerCase();
+  const f=document.getElementById('filterScore')?.value||'All';
+  const counts={Total:leads.length,Hot:0,Warm:0,Cold:0};
+  leads.forEach(l=>{if(counts[l.score]!==undefined) counts[l.score]++;});
+  document.getElementById('kpis').innerHTML=`
+    <div class="kpi"><span class="muted">Total Leads</span><b>${counts.Total}</b></div>
+    <div class="kpi"><span class="muted">Hot Leads</span><b style="color:var(--hot)">${counts.Hot}</b></div>
+    <div class="kpi"><span class="muted">Warm Leads</span><b style="color:var(--warm)">${counts.Warm}</b></div>
+    <div class="kpi"><span class="muted">Cold Leads</span><b style="color:var(--cold)">${counts.Cold}</b></div>`;
+  const rows=leads.filter(l=>(f==='All'||l.score===f)&&(!q||JSON.stringify(l).toLowerCase().includes(q)));
+  document.getElementById('leadRows').innerHTML=rows.length?rows.map(l=>`<tr>
+    <td>${esc((l.created_at||'').slice(0,10))}</td>
+    <td><span class="badge b-${esc(l.score)}">${esc(l.score)}</span></td>
+    <td><strong>${esc(l.name)}</strong></td>
+    <td>${esc(l.phone)}<div class="muted">${esc(l.email||'No email')}</div></td>
+    <td>${esc(l.intent)} &bull; ${esc(l.property_type)} (${esc(l.bhk||'N/A')})<div class="muted">${esc(l.city)}</div></td>
+    <td>${esc(l.budget)}</td>
+    <td>${esc(l.timeline)}</td>
+    <td style="white-space:nowrap">
+      <button class="btn" onclick="viewLead('${esc(l.id)}')">View</button>
+      <button class="btn btn-d" onclick="delLead('${esc(l.id)}')">Delete</button>
+    </td>
+  </tr>`).join(''):'<tr><td colspan="8" class="muted" style="text-align:center;padding:24px">No leads match your filter.</td></tr>';
+}
+
+function viewLead(id){
+  const l=leads.find(x=>x.id===id); if(!l) return;
+  document.getElementById('modalContent').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3>${esc(l.name)} <span class="badge b-${esc(l.score)}">${esc(l.score)}</span></h3>
+      <button class="btn" onclick="closeModal()">Close</button>
+    </div>
+    <p class="muted" style="margin-bottom:10px">${esc(l.intent)} &bull; ${esc(l.property_type)} (${esc(l.bhk)}) &bull; ${esc(l.city)} &bull; ${esc(l.budget)} &bull; ${esc(l.timeline)}</p>
+    <p style="margin-bottom:12px"><strong>Phone:</strong> ${esc(l.phone)} &nbsp; <strong>Email:</strong> ${esc(l.email||'—')}</p>
+    <h4>Conversation Transcript</h4>
+    <pre style="background:var(--bg);border:1px solid var(--border);padding:12px;border-radius:8px;white-space:pre-wrap;font-size:.82rem;margin-top:6px">${esc(l.transcript||'Manual entry')}</pre>`;
+  document.getElementById('modalBg').classList.add('open');
+}
+
+function openAddModal(){
+  document.getElementById('modalContent').innerHTML=`
+    <h3 style="margin-bottom:12px">Add Lead Manually</h3>
+    <div class="form-g"><label>Full Name</label><input id="mName" class="inp"></div>
+    <div class="form-g"><label>10-Digit Mobile</label><input id="mPhone" class="inp"></div>
+    <div class="form-g"><label>Email (optional)</label><input id="mEmail" class="inp"></div>
+    <div class="form-g"><label>Intent</label><select id="mIntent" class="inp"><option>Buy</option><option>Rent</option></select></div>
+    <div class="form-g"><label>City</label><input id="mCity" class="inp" value="Mohali"></div>
+    <div class="form-g"><label>Property Type</label><select id="mType" class="inp"><option>Apartment</option><option>Villa/House</option><option>Plot</option><option>Commercial</option></select></div>
+    <div class="form-g"><label>BHK</label><input id="mBhk" class="inp" value="3 BHK"></div>
+    <div class="form-g"><label>Budget</label><input id="mBudget" class="inp" value="65 Lakhs"></div>
+    <div class="form-g"><label>Timeline</label><select id="mTime" class="inp"><option>Immediately</option><option>Within 1 month</option><option>1-3 months</option><option>Just exploring</option></select></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-p" onclick="saveManualLead()">Save Lead</button>
+    </div>`;
+  document.getElementById('modalBg').classList.add('open');
+}
+function saveManualLead(){
+  const l={id:'m-'+Date.now(),created_at:new Date().toISOString(),name:document.getElementById('mName').value.trim(),phone:document.getElementById('mPhone').value.trim(),email:document.getElementById('mEmail').value.trim(),intent:document.getElementById('mIntent').value,city:document.getElementById('mCity').value.trim(),property_type:document.getElementById('mType').value,bhk:document.getElementById('mBhk').value.trim()||'N/A',budget:document.getElementById('mBudget').value.trim(),timeline:document.getElementById('mTime').value,transcript:'Added manually via Agent Dashboard.'};
+  if(!l.name||!/^[6-9]\d{9}$/.test(l.phone)){alert('Please enter a valid name and 10-digit Indian mobile number.');return;}
+  l.score=scoreLead(l); leads.unshift(l); saveLeads(); closeModal(); renderAdmin();
+}
+function closeModal(){document.getElementById('modalBg').classList.remove('open');}
+function delLead(id){if(!confirm('Delete this lead?')) return; leads=leads.filter(l=>l.id!==id); saveLeads(); renderAdmin();}
+
+function exportCSV(){
+  const cols=['id','created_at','score','name','phone','email','intent','city','property_type','bhk','budget','timeline'];
+  const csv=[cols.join(','),...leads.map(l=>cols.map(c=>'"'+String(l[c]||'').replace(/"/g,'""')+'"').join(','))].join('\n');
+  dlFile('estatebuddy-leads.csv',csv,'text/csv');
+}
+function exportJSON(){dlFile('estatebuddy-backup.json',JSON.stringify({cfg,leads},null,2),'application/json');}
+function dlFile(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();}
+
+function fillSettings(){
+  document.getElementById('sBrand').value=cfg.brand;
+  document.getElementById('sHero').value=cfg.hero;
+  document.getElementById('sCities').value=cfg.cities;
+  document.getElementById('sKey').value=cfg.adminKey;
+  document.getElementById('sRate').value=cfg.rateLimit;
+}
+function saveSettings(){
+  cfg.brand=document.getElementById('sBrand').value.trim()||DEFAULT_CFG.brand;
+  cfg.hero=document.getElementById('sHero').value.trim()||DEFAULT_CFG.hero;
+  cfg.cities=document.getElementById('sCities').value.trim()||DEFAULT_CFG.cities;
+  cfg.adminKey=document.getElementById('sKey').value.trim()||DEFAULT_CFG.adminKey;
+  cfg.rateLimit=Math.max(5,parseInt(document.getElementById('sRate').value,10)||30);
+  localStorage.setItem(LS_CFG,JSON.stringify(cfg));
+  sessionStorage.setItem(SS_AUTH,cfg.adminKey);
+  applyCfg();
+  alert('Settings saved!');
+}
+function resetDemoData(){leads=[...SAMPLE_LEADS];saveLeads();renderAdmin();alert('Sample leads restored.');}
+function clearLeads(){if(!confirm('Clear ALL leads?')) return; leads=[];saveLeads();renderAdmin();}
+
+/* INIT */
+const savedTheme=localStorage.getItem('eb_theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+document.documentElement.setAttribute('data-theme',savedTheme);
+applyCfg();
+resetChat();
+</script>
+</body>
+</html>
